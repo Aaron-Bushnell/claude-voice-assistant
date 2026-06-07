@@ -1,0 +1,28 @@
+{
+  "name": "claude-voice-bridge",
+  "displayName": "Claude Voice Bridge",
+  "version": "1.0.0",
+  "description": "Companion extension for Claude Voice Assistant — bridges voice input to Claude Code",
+  "main": "./extension.js",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "claude-voice-bridge.start",
+        "title": "Start Voice Bridge Server"
+      },
+      {
+        "command": "claude-voice-bridge.stop",
+        "title": "Stop Voice Bridge Server"
+      }
+    ]
+  },
+  "dependencies": {
+    "ws": "^8.16.0"
+  }
+}

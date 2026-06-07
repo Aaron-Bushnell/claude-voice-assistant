@@ -1,0 +1,724 @@
+/* ============================================================
+   Claude Voice Assistant — Styles
+   ============================================================ */
+
+/* === CSS Variables (Theming) === */
+:root {
+  --bg-primary: #1a1a2e;
+  --bg-secondary: #16213e;
+  --bg-surface: #1f2b47;
+  --text-primary: #eaeaea;
+  --text-secondary: #9ca3af;
+  --accent: #d97706;          /* Warm amber — Claude brand */
+  --accent-light: #f59e0b;
+  --accent-glow: rgba(217, 119, 6, 0.4);
+  --user-bubble: #2563eb;      /* Blue for user messages */
+  --assistant-bubble: #2d3748;
+  --error: #ef4444;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --border: rgba(255, 255, 255, 0.08);
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+  --radius: 12px;
+  --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --transition-speed: 0.2s;
+}
+
+/* === Base Reset === */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--text-primary);
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  border-radius: 20px;
+}
+
+/* === View System === */
+.view {
+  display: none;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.view.active {
+  display: flex;
+}
+
+/* ============================================================
+   Float Ball (collapsed state: 64x64)
+   ============================================================ */
+#float-ball {
+  align-items: center;
+  justify-content: center;
+}
+
+.ball-container {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ball {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--bg-surface), var(--bg-secondary));
+  border: 1.5px solid var(--accent);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.4),
+    0 0 12px var(--accent-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease, border-color var(--transition-speed) ease;
+}
+
+.ball:hover {
+  transform: scale(1.06);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.5),
+    0 0 20px var(--accent-glow);
+}
+
+.ball:active {
+  transform: scale(0.96);
+}
+
+.ball.recording {
+  border-color: var(--error);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(239, 68, 68, 0.5);
+}
+
+.ball-icon {
+  width: 40px;
+  height: 40px;
+  color: var(--accent-light);
+}
+
+/* Recording indicator (pulsing dot, top-right) */
+.recording-indicator {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--error);
+  opacity: 0;
+  transition: opacity var(--transition-speed) ease;
+  box-shadow: 0 0 6px var(--error);
+  z-index: 2;
+}
+
+.recording-indicator.active {
+  opacity: 1;
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.6); opacity: 0.5; }
+}
+
+/* Recording ring (SVG circle, red pulse) */
+.recording-ring {
+  opacity: 0;
+  transition: opacity var(--transition-speed) ease;
+}
+
+.recording-ring.active {
+  opacity: 1;
+  animation: pulse-ring 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse-ring {
+  0%, 100% { r: 29; opacity: 0.3; }
+  50% { r: 31; opacity: 0.8; }
+}
+
+/* Audio level ring (SVG circle, green, scales with volume) */
+.audio-level-ring {
+  opacity: 0;
+  transition: r 0.08s ease, opacity 0.1s ease;
+}
+
+/* Connection status dot (bottom-left of ball) */
+.connection-dot {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.3);
+  transition: background var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+  z-index: 2;
+}
+
+.connection-dot.connected {
+  background: var(--success);
+  box-shadow: 0 0 6px var(--success);
+}
+
+.connection-dot.disconnected {
+  background: var(--warning);
+  box-shadow: 0 0 6px var(--warning);
+}
+
+.connection-dot.error,
+.connection-dot.failed {
+  background: var(--error);
+  box-shadow: 0 0 6px var(--error);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+/* ============================================================
+   Chat Dialog (expanded state: 420x600)
+   ============================================================ */
+#chat-dialog {
+  flex-direction: column;
+  background: var(--bg-primary);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  animation: view-fade-in var(--transition-speed) ease-out;
+}
+
+/* Chat header */
+.chat-header {
+  height: 42px;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 0 16px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  -webkit-app-region: drag;
+  cursor: move;
+}
+
+.chat-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--accent-light);
+  letter-spacing: 0.5px;
+}
+
+.chat-header-actions {
+  display: flex;
+  gap: 4px;
+  -webkit-app-region: no-drag;
+}
+
+.header-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.header-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+/* Chat messages area */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-messages::-webkit-scrollbar {
+  width: 4px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+}
+
+/* Welcome message */
+.welcome-message {
+  text-align: center;
+  padding: 24px 10px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.welcome-message kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  font-size: 12px;
+  font-family: var(--font);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-primary);
+}
+
+/* ============================================================
+   Transcription Review Bar
+   ============================================================ */
+.review-bar {
+  display: none;
+  flex-direction: column;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--accent);
+  border-bottom: 1px solid var(--accent);
+  gap: 8px;
+}
+
+.review-bar.active {
+  display: flex;
+  animation: review-slide-in 0.2s ease-out;
+}
+
+@keyframes review-slide-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.review-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.review-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-light);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.review-text {
+  flex: 1;
+  font-size: 13.5px;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.review-countdown {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.review-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.review-btn {
+  width: 32px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.review-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.review-btn.send {
+  border-color: var(--accent);
+  color: var(--accent-light);
+  font-size: 16px;
+}
+
+.review-btn.send:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.review-btn.cancel:hover {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.review-btn.edit:hover {
+  border-color: var(--user-bubble);
+  color: var(--user-bubble);
+}
+
+/* ============================================================
+   Message bubbles
+   ============================================================ */
+.message {
+  display: flex;
+  max-width: 100%;
+}
+
+.message-bubble {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  line-height: 1.55;
+  word-break: break-word;
+  font-size: 13.5px;
+}
+
+.user-message {
+  justify-content: flex-end;
+}
+
+.user-bubble {
+  background: var(--user-bubble);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.assistant-message {
+  justify-content: flex-start;
+}
+
+.assistant-bubble {
+  background: var(--assistant-bubble);
+  color: var(--text-primary);
+  border-bottom-left-radius: 4px;
+}
+
+.assistant-bubble code {
+  background: rgba(0, 0, 0, 0.35);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+}
+
+.assistant-bubble pre {
+  background: rgba(0, 0, 0, 0.35);
+  padding: 10px 12px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 6px 0;
+}
+
+.assistant-bubble pre code {
+  background: none;
+  padding: 0;
+  font-size: 12px;
+}
+
+.assistant-bubble strong {
+  color: var(--accent-light);
+}
+
+.assistant-bubble a {
+  color: var(--accent-light);
+  text-decoration: underline;
+}
+
+.assistant-bubble ul, .assistant-bubble ol {
+  padding-left: 18px;
+  margin: 4px 0;
+}
+
+.error-message {
+  justify-content: center;
+}
+
+.error-bubble {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--error);
+  font-size: 12.5px;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+/* Status bar */
+.chat-status {
+  padding: 4px 16px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  display: none;
+  min-height: 24px;
+  line-height: 20px;
+}
+
+/* Input area */
+.chat-input-area {
+  display: flex;
+  align-items: flex-end;
+  padding: 8px 10px;
+  gap: 8px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+}
+
+#chat-input {
+  flex: 1;
+  resize: none;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 13.5px;
+  line-height: 1.5;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+#chat-input:focus {
+  border-color: var(--accent);
+}
+
+#chat-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.6;
+}
+
+.send-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.send-btn:hover {
+  background: var(--accent-light);
+}
+
+.send-btn:active {
+  transform: scale(0.92);
+}
+
+/* ============================================================
+   Settings Panel
+   ============================================================ */
+#settings-panel {
+  flex-direction: column;
+  background: var(--bg-primary);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  animation: view-fade-in var(--transition-speed) ease-out;
+}
+
+.settings-header {
+  height: 42px;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 0 16px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  -webkit-app-region: drag;
+}
+
+.settings-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--accent-light);
+}
+
+.settings-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.setting-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.setting-group select,
+.setting-group input[type="number"],
+.setting-group input[type="text"] {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 13.5px;
+  outline: none;
+}
+
+.setting-group select:focus,
+.setting-group input:focus {
+  border-color: var(--accent);
+}
+
+.setting-group select:disabled,
+.setting-group input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.checkbox-label {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px !important;
+  text-transform: none !important;
+  font-weight: 400 !important;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.action-btn {
+  padding: 10px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent-light);
+  font-family: var(--font);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.action-btn:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.danger-btn {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.danger-btn:hover {
+  background: var(--error);
+  color: #fff;
+}
+
+#model-status {
+  font-size: 13px;
+  padding: 6px 0;
+}
+
+/* ============================================================
+   Dark Mode preference (auto)
+   ============================================================ */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg-primary: #f3f4f6;
+    --bg-secondary: #e5e7eb;
+    --bg-surface: #ffffff;
+    --text-primary: #1f2937;
+    --text-secondary: #6b7280;
+    --assistant-bubble: #e5e7eb;
+    --border: rgba(0, 0, 0, 0.08);
+    --shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+  }
+
+  .ball {
+    background: linear-gradient(135deg, #fff, #e5e7eb);
+  }
+
+  .assistant-bubble code {
+    background: rgba(0, 0, 0, 0.06);
+  }
+}
+
+/* ============================================================
+   Animations
+   ============================================================ */
+@keyframes view-fade-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.message {
+  animation: fadeIn 0.25s ease-out;
+}

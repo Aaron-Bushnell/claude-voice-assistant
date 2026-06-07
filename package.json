@@ -1,0 +1,80 @@
+{
+  "name": "claude-voice-assistant",
+  "version": "1.1.0",
+  "description": "Global floating voice interface for Claude Code in VSCode",
+  "main": "src/main/index.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_USER/claude-voice-assistant"
+  },
+  "bugs": {
+    "url": "https://github.com/YOUR_USER/claude-voice-assistant/issues"
+  },
+  "homepage": "https://github.com/YOUR_USER/claude-voice-assistant#readme",
+  "scripts": {
+    "start": "set ELECTRON_RUN_AS_NODE=&& electron .",
+    "dev": "set ELECTRON_RUN_AS_NODE=&& electron . --dev",
+    "build": "electron-builder --win",
+    "build:dir": "electron-builder --win --dir",
+    "clean": "rimraf release/",
+    "download-model": "node scripts/download-whisper-model.js"
+  },
+  "author": "",
+  "license": "MIT",
+  "keywords": [
+    "claude",
+    "voice-assistant",
+    "speech-to-text",
+    "whisper",
+    "electron",
+    "vscode",
+    "push-to-talk"
+  ],
+  "dependencies": {
+    "@ecubus-pro/naudiodon": "^2.4.4",
+    "auto-launch": "^5.0.6",
+    "dompurify": "^3.0.9",
+    "electron-log": "^5.1.1",
+    "electron-store": "^8.2.0",
+    "marked": "^9.1.6",
+    "uiohook-napi": "^1.5.5",
+    "ws": "^8.16.0"
+  },
+  "devDependencies": {
+    "electron": "^28.2.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.claude.voice-assistant",
+    "productName": "Claude Voice Assistant",
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "extraResources": [
+      {
+        "from": "bin/",
+        "to": "bin/",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
+  }
+}

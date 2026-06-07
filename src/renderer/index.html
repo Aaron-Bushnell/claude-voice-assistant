@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; media-src 'self';">
+  <title>Claude Voice Assistant</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Float Ball View -->
+    <div id="float-ball" class="view active">
+      <div class="ball-container">
+        <div class="ball" id="ball">
+          <svg class="ball-icon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M20 26 C26 18, 38 18, 44 26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="26" cy="34" r="3" fill="currentColor"/>
+            <circle cx="38" cy="34" r="3" fill="currentColor"/>
+            <line x1="32" y1="42" x2="32" y2="48" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="28" y1="46" x2="36" y2="46" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="32" y1="48" x2="32" y2="52" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="22" cy="22" r="2" fill="currentColor"/>
+            <circle cx="42" cy="22" r="2" fill="currentColor"/>
+            <!-- Pulse ring for recording indicator -->
+            <circle cx="32" cy="32" r="30" fill="none" stroke="#ff4444" stroke-width="2" class="recording-ring" id="recording-ring"/>
+            <!-- Audio level ring (scales with volume) -->
+            <circle cx="32" cy="32" r="28" fill="none" stroke="#22c55e" stroke-width="1.5" class="audio-level-ring" id="audio-level-ring"/>
+          </svg>
+          <!-- Recording indicator dot -->
+          <div class="recording-indicator" id="recording-dot"></div>
+          <!-- VSCode connection status dot -->
+          <div class="connection-dot disconnected" id="connection-dot" title="VSCode connection status"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Dialog View -->
+    <div id="chat-dialog" class="view">
+      <div class="chat-header" id="chat-header">
+        <span class="chat-title">Claude Voice</span>
+        <div class="chat-header-actions">
+          <button class="header-btn" id="btn-collapse" title="Collapse to ball">&#x25E6;</button>
+          <button class="header-btn" id="btn-settings" title="Settings">&#x2699;</button>
+          <button class="header-btn" id="btn-hide" title="Hide to tray">&#x2014;</button>
+        </div>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <div class="welcome-message">
+          <p>Welcome to <strong>Claude Voice Assistant</strong></p>
+          <p>Hold <kbd id="hotkey-display">Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> to speak, or type below.</p>
+        </div>
+      </div>
+      <!-- Transcription Review Bar -->
+      <div class="review-bar" id="review-bar">
+        <div class="review-content">
+          <span class="review-label">You said:</span>
+          <span class="review-text" id="review-text"></span>
+          <span class="review-countdown" id="review-countdown"></span>
+        </div>
+        <div class="review-actions">
+          <button class="review-btn cancel" id="btn-review-cancel" title="Cancel">✕</button>
+          <button class="review-btn edit" id="btn-review-edit" title="Edit before sending">✎</button>
+          <button class="review-btn send" id="btn-review-send" title="Send to Claude">➤</button>
+        </div>
+      </div>
+      <div class="chat-status" id="chat-status"></div>
+      <div class="chat-input-area">
+        <textarea id="chat-input" placeholder="Type a message or hold Ctrl+Shift+M to speak..." rows="2"></textarea>
+        <button id="btn-send" class="send-btn" title="Send message">&#x27A4;</button>
+      </div>
+    </div>
+
+    <!-- Settings View -->
+    <div id="settings-panel" class="view">
+      <div class="settings-header" id="settings-header">
+        <span class="settings-title">Settings</span>
+        <button class="header-btn" id="btn-settings-back" title="Back">&#x2190;</button>
+      </div>
+      <div class="settings-body">
+        <div class="setting-group">
+          <label>Microphone</label>
+          <select id="setting-mic">
+            <option value="default">Default Microphone</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label>Language</label>
+          <select id="setting-lang">
+            <option value="auto">Auto-detect</option>
+            <option value="en">English</option>
+            <option value="zh">Chinese (中文)</option>
+            <option value="ja">Japanese</option>
+            <option value="ko">Korean</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label>STT Engine</label>
+          <select id="setting-stt-engine">
+            <option value="whisper">whisper.cpp (offline)</option>
+            <option value="webspeech">Web Speech API (online)</option>
+            <option value="auto">Auto (whisper first, fallback)</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label>Hotkey Combo</label>
+          <select id="setting-hotkey">
+            <option value="Ctrl+Shift+M">Ctrl+Shift+M</option>
+            <option value="Ctrl+Shift+Space">Ctrl+Shift+Space</option>
+            <option value="Alt+Shift+M">Alt+Shift+M</option>
+            <option value="Alt+Shift+Space">Alt+Shift+Space</option>
+            <option value="Ctrl+Alt+M">Ctrl+Alt+M</option>
+            <option value="Ctrl+Shift+V">Ctrl+Shift+V</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label>Recording Mode</label>
+          <select id="setting-recording-mode">
+            <option value="hold">Hold to record (release to stop)</option>
+            <option value="toggle">Press to toggle (press again to stop)</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label>Auto-send Delay (seconds, 0 = manual)</label>
+          <select id="setting-autosend-delay">
+            <option value="0">Manual only</option>
+            <option value="1">1 second</option>
+            <option value="3" selected>3 seconds</option>
+            <option value="5">5 seconds</option>
+            <option value="10">10 seconds</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label>VSCode Port</label>
+          <input type="number" id="setting-port" value="51237" min="1024" max="65535">
+        </div>
+        <div class="setting-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="setting-autolaunch">
+            <span>Start with Windows (auto-launch)</span>
+          </label>
+        </div>
+        <div class="setting-group">
+          <label>Whisper Model</label>
+          <div id="model-status">Checking...</div>
+          <button id="btn-download-model" class="action-btn" style="display:none;">Download whisper model (~466 MB)</button>
+        </div>
+        <div class="setting-group">
+          <button id="btn-clear-history" class="action-btn danger-btn">Clear Chat History</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Renderer scripts -->
+  <script src="app.js"></script>
+  <script src="float-ball.js"></script>
+  <script src="chat-dialog.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

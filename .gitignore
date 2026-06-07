@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Build output
+release/
+dist/
+out/
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temp
+*.tmp
+tmp/
+
+# Electron
+*.asar
+
+# Whisper model files (large binaries, downloaded separately)
+bin/models/*.bin
+
+# VSCode extension dependencies (symlinked/copied separately)
+vscode-extension/node_modules/
